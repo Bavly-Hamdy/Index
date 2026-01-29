@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA Settings -->
+    <meta name="theme-color" content="#fafafa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="رحلة السبع كنايس">
+    
+    <!-- App Icon & Manifest -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2328/2328479.png">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"رحلة السبع كنايس والأديرة","short_name":"السبع كنايس","description":"خط سير الحجاج في مصر القديمة","start_url":".","scope":".","display":"standalone","orientation":"portrait","background_color":"#fafafa","theme_color":"#fafafa","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2328/2328479.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}],"categories":["religion","travel"],"lang":"ar","dir":"rtl"}'>
+
+    <title>رحلة السبع كنايس والأديرة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #334155; 
+            --accent: #94a3b8;
+            --gold: #c4b5fd;
+            --real-gold: #d4af37;
+            --bg: #fafafa;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            line-height: 1.6;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 40px;
+            overscroll-behavior-y: none;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Amiri', serif;
+        }
+
+        /* Install Button */
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--real-gold), #b8860b);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+            cursor: pointer;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideUp 0.5s ease;
+        }
+
+        .install-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        @keyframes slideUp {
+            from {
+                bottom: -100px;
+                opacity: 0;
+            }
+            to {
+                bottom: 20px;
+                opacity: 1;
+            }
+        }
+
+        /* Header Icon Animation */
+        .church-icon {
+            display: inline-block;
+            transition: transform 0.5s ease;
+            color: var(--real-gold);
+        }
+        .church-icon:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Elegant Card */
+        .elegant-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+            transition: transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .elegant-card:active {
+            transform: scale(0.98);
+        }
+
+        .elegant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--real-gold);
+            opacity: 0.8;
+        }
+        
+        /* Checkbox Styling */
+        .task-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .task-row input {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            margin-left: 12px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .task-row input:checked + .custom-checkbox {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .task-row input:checked + .custom-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+        }
+
+        .task-content {
+            flex: 1;
+            transition: opacity 0.3s;
+        }
+
+        .task-row input:checked ~ .task-content {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* Typography Accents */
+        .time-badge {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.75rem;
+            background-color: #f1f5f9;
+            color: #64748b;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            margin-top: 2.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #e2e8f0;
+            margin-right: 1rem;
+        }
+    </style>
+</head>
+<body class="max-w-2xl mx-auto px-6 py-10">
+
+    <!-- Install Button -->
+    <button id="installBtn" class="install-btn">
+        <i class="fas fa-download"></i>
+        <span>تنصيب التطبيق</span>
+    </button>
+
+    <!-- Header -->
+    <header class="text-center mb-12">
+        <div class="church-icon text-5xl mb-4">
+            <i class="fas fa-church"></i>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2 tracking-tight">
+            رحلة السبع كنايس والأديرة
+        </h1>
+        <p class="text-slate-500 font-light text-lg">
+            خط سير الحجاج • مصر القديمة
+        </p>
+        <div class="mt-4 inline-flex items-center gap-6 text-sm text-slate-400 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+            <span><i class="far fa-clock ml-2"></i>11:00 ص</span>
+            <span><i class="fas fa-long-arrow-alt-left mx-2 text-[#d4af37]"></i></span>
+            <span><i class="far fa-clock ml-2"></i>04:00 م</span>
+        </div>
+    </header>
+
+    <!-- Section 1 -->
+    <div class="section-title">
+        <span>القسم الأول: الجنوب</span>
+    </div>
+
+    <!-- الطاحونة -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">1. طاحونة البابا كيرلس</h2>
+            <span class="time-badge">11:00 - 11:30</span>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t1">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">الطاحونة الأثرية</span>
+                <span class="text-sm text-slate-500 block">دخول البرج الدائري ومكان الخلوة والصلاة.</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t2">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">كنيسة الزهراء والبانوراما</span>
+                <span class="text-sm text-slate-500 block">مشاهدة القاهرة من أعلى السور.</span>
+            </div>
+        </label>
+        
+        <div class="mt-4 pt-3 border-t border-slate-50 text-xs text-slate-400 flex items-center">
+            <i class="fas fa-route ml-2 text-[#d4af37]"></i>
+            تحرك فوراً بالتكتك إلى كنيسة بابليون الدرج
+        </div>
+    </div>
+
+    <!-- بابليون الدرج -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">2. كنيسة العذراء (بابليون الدرج)</h2>
+            <span class="time-badge">11:30 - 12:00</span>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t3">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">المغارة والبئر الأثري</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t4">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">جسد القديس أنبا رويس</span>
+                <span class="text-sm text-slate-500 block">التبرك من الجسد في المقصورة.</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section-title">
+        <span>القسم الثاني: مجمع الأديان</span>
+    </div>
+
+    <!-- المعلقة -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">3. الكنيسة المعلقة</h2>
+            <span class="time-badge">12:00 - 12:30</span>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t5">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">الأيقونات والعمود الأسود</span>
+                <span class="text-sm text-slate-500 block">أيقونة الموناليزا، وعمود يهوذا، والفتحة الزجاجية.</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t6">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">كنيسة تكلا هيمانوت الصغرى</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- مارجرجس الروم -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">4. مارجرجس (الروم الأرثوذكس)</h2>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t7">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">المغارة والسلاسل</span>
+                <span class="text-sm text-slate-500 block">النزول للمغارة ووضع الجنزير للتبرك.</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- أبي سرجة وقصرية الريحان -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">5. أبي سرجة + قصرية الريحان</h2>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t8">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">مغارة العائلة المقدسة (أبي سرجة)</span>
+                <span class="text-sm text-slate-500 block text-[#d4af37] font-bold">أقدس نقطة في المسار.</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t9">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">كنيسة قصرية الريحان</span>
+                <span class="text-sm text-slate-500 block">في الزقاق الجانبي - شاهد حجاب الهيكل المطعّم.</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- بربارة ومينا عبود -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">6. بربارة + مينا عبود</h2>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t10">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">كنيسة بربارة</span>
+                <span class="text-sm text-slate-500 block">جسد القديسة بربارة ويوليانا.</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t11">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">مزار أبونا مينا عبود</span>
+                <span class="text-sm text-slate-500 block">داخل كنيسة مارلوقا (خلف بربارة مباشرة).</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- مارجرجس القبطية والجوهري -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">7. مارجرجس القبطية + الجوهري</h2>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t12">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">مقبرة المعلم إبراهيم الجوهري</span>
+                <span class="text-sm text-slate-500 block">حوش الجوهري الملاصق لدير الراهبات.</span>
+            </div>
+        </label>
+        
+        <div class="mt-4 pt-3 border-t border-slate-50 text-xs text-red-500 font-semibold flex items-center justify-center bg-red-50 p-2 rounded">
+            <i class="fas fa-exclamation-circle ml-2"></i>
+            الساعة 02:15: غادر المجمع فوراً لفم الخليج
+        </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section-title">
+        <span>القسم الثالث: فم الخليج</span>
+    </div>
+
+    <!-- أبو سيفين -->
+    <div class="elegant-card border-l-4 border-l-[#d4af37]">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">8. دير أبي سيفين الأثري</h2>
+            <span class="time-badge">02:30 - 04:00</span>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t13">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-bold text-[#b45309]">مغارة الأنبا برسوم العريان</span>
+                <span class="text-sm text-slate-500 block">النزول للمغارة تحت الأرض (أهم محطة).</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t14">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">ذراع أبو سيفين</span>
+                <span class="text-sm text-slate-500 block">والمقصورات المتعددة للقديسين.</span>
+            </div>
+        </label>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t15">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">كنيسة ماربهنام</span>
+                <span class="text-sm text-slate-500 block">بالطابق العلوي (إذا أمكن).</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- الأمير تادرس -->
+    <div class="elegant-card">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-700">9. دير الأمير تادرس المشرقي</h2>
+        </div>
+        
+        <label class="task-row">
+            <input type="checkbox" id="t16">
+            <div class="custom-checkbox"></div>
+            <div class="task-content">
+                <span class="block font-semibold text-slate-700">الأيقونة الأثرية</span>
+                <span class="text-sm text-slate-500 block">لشهيد الأمير تادرس (الكنيسة المجاورة).</span>
+            </div>
+        </label>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-slate-400 text-sm font-light">
+        <p class="mb-2"><i class="fas fa-praying-hands text-[#d4af37] text-lg"></i></p>
+        <p>رحلة مباركة</p>
+    </footer>
+
+    <!-- ==================== ALL SCRIPTS IN ONE PLACE ==================== -->
+    <script>
+        // ========== SERVICE WORKER REGISTRATION ==========
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Service Worker Code as Data URL
+                const swCode = `
+                    const CACHE_NAME = 'seven-churches-v1';
+                    const urlsToCache = [
+                        '/',
+                        'https://cdn.tailwindcss.com',
+                        'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap',
+                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+                    ];
+
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => cache.addAll(urlsToCache))
+                                .catch(err => console.log('Cache error:', err))
+                        );
+                        self.skipWaiting();
+                    });
+
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            fetch(event.request)
+                                .then(response => {
+                                    const responseClone = response.clone();
+                                    caches.open(CACHE_NAME).then(cache => {
+                                        cache.put(event.request, responseClone);
+                                    });
+                                    return response;
+                                })
+                                .catch(() => caches.match(event.request))
+                        );
+                    });
+
+                    self.addEventListener('activate', event => {
+                        event.waitUntil(
+                            caches.keys().then(cacheNames => {
+                                return Promise.all(
+                                    cacheNames.map(cache => {
+                                        if (cache !== CACHE_NAME) {
+                                            return caches.delete(cache);
+                                        }
+                                    })
+                                );
+                            })
+                        );
+                        self.clients.claim();
+                    });
+                `;
+
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+
+                navigator.serviceWorker.register(swUrl)
+                    .then(reg => {
+                        console.log('✅ Service Worker مسجل بنجاح:', reg.scope);
+                    })
+                    .catch(err => {
+                        console.error('❌ فشل تسجيل Service Worker:', err);
+                    });
+            });
+        }
+
+        // ========== INSTALL BUTTON LOGIC ==========
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'flex';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                console.log('✅ المستخدم قبل التنصيب');
+            }
+            
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('🎉 التطبيق تم تنصيبه بنجاح!');
+            installBtn.style.display = 'none';
+        });
+
+        // ========== CHECKBOX PERSISTENCE ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            
+            checkboxes.forEach(box => {
+                const saved = localStorage.getItem('pwa_' + box.id);
+                if(saved === 'true') {
+                    box.checked = true;
+                }
+                
+                box.addEventListener('change', function() {
+                    localStorage.setItem('pwa_' + this.id, this.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
