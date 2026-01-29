@@ -34,12 +34,46 @@
             color: var(--primary);
             line-height: 1.6;
             -webkit-tap-highlight-color: transparent;
-            padding-bottom: 40px;
+            padding-bottom: 100px;
             overscroll-behavior-y: none;
         }
 
         h1, h2, h3 {
             font-family: 'Amiri', serif;
+        }
+
+        /* PWA Status Banner */
+        .pwa-status {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 13px;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            display: none;
+        }
+
+        .pwa-status.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        .pwa-status.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
         }
 
         /* Install Button */
@@ -58,11 +92,11 @@
             font-family: 'Cairo', sans-serif;
             font-weight: 600;
             font-size: 15px;
-            display: none;
+            display: flex;
             align-items: center;
             gap: 10px;
             z-index: 1000;
-            animation: slideUp 0.5s ease;
+            animation: slideUp 0.5s ease, pulse 2s infinite;
         }
 
         .install-btn:active {
@@ -80,14 +114,20 @@
             }
         }
 
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+            }
+            50% {
+                box-shadow: 0 8px 30px rgba(212, 175, 55, 0.6);
+            }
+        }
+
         /* Header Icon Animation */
         .church-icon {
             display: inline-block;
             transition: transform 0.5s ease;
             color: var(--real-gold);
-        }
-        .church-icon:hover {
-            transform: translateY(-5px);
         }
 
         /* Elegant Card */
@@ -201,7 +241,12 @@
 </head>
 <body class="max-w-2xl mx-auto px-6 py-10">
 
-    <!-- Install Button -->
+    <!-- PWA Status Banner -->
+    <div id="pwaStatus" class="pwa-status">
+        ⚠️ التطبيق يحتاج HTTPS للتنصيب - ارفعه على GitHub Pages
+    </div>
+
+    <!-- Install Button - Always Visible for Demo -->
     <button id="installBtn" class="install-btn">
         <i class="fas fa-download"></i>
         <span>تنصيب التطبيق</span>
@@ -467,99 +512,123 @@
 
     <!-- ==================== ALL SCRIPTS IN ONE PLACE ==================== -->
     <script>
-        // ========== SERVICE WORKER REGISTRATION ==========
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                // Service Worker Code as Data URL
-                const swCode = `
-                    const CACHE_NAME = 'seven-churches-v1';
-                    const urlsToCache = [
-                        '/',
-                        'https://cdn.tailwindcss.com',
-                        'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap',
-                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
-                    ];
-
-                    self.addEventListener('install', event => {
-                        event.waitUntil(
-                            caches.open(CACHE_NAME)
-                                .then(cache => cache.addAll(urlsToCache))
-                                .catch(err => console.log('Cache error:', err))
-                        );
-                        self.skipWaiting();
-                    });
-
-                    self.addEventListener('fetch', event => {
-                        event.respondWith(
-                            fetch(event.request)
-                                .then(response => {
-                                    const responseClone = response.clone();
-                                    caches.open(CACHE_NAME).then(cache => {
-                                        cache.put(event.request, responseClone);
-                                    });
-                                    return response;
-                                })
-                                .catch(() => caches.match(event.request))
-                        );
-                    });
-
-                    self.addEventListener('activate', event => {
-                        event.waitUntil(
-                            caches.keys().then(cacheNames => {
-                                return Promise.all(
-                                    cacheNames.map(cache => {
-                                        if (cache !== CACHE_NAME) {
-                                            return caches.delete(cache);
-                                        }
-                                    })
-                                );
-                            })
-                        );
-                        self.clients.claim();
-                    });
-                `;
-
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(blob);
-
-                navigator.serviceWorker.register(swUrl)
-                    .then(reg => {
-                        console.log('✅ Service Worker مسجل بنجاح:', reg.scope);
-                    })
-                    .catch(err => {
-                        console.error('❌ فشل تسجيل Service Worker:', err);
-                    });
-            });
-        }
-
-        // ========== INSTALL BUTTON LOGIC ==========
-        let deferredPrompt;
+        const pwaStatus = document.getElementById('pwaStatus');
         const installBtn = document.getElementById('installBtn');
 
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.style.display = 'flex';
-        });
+        // Check if running on HTTPS or localhost
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
-        installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
+        if (!isSecure) {
+            // Show warning banner
+            pwaStatus.classList.add('show');
             
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            
-            if (outcome === 'accepted') {
-                console.log('✅ المستخدم قبل التنصيب');
+            // Demo mode - show install button anyway
+            installBtn.addEventListener('click', () => {
+                alert('🚀 للتنصيب الحقيقي:\n\n1. ارفع الملف على GitHub Pages\n2. افتحه من رابط HTTPS\n3. اضغط على زرار التنصيب\n\nالزرار ده للعرض فقط حالياً!');
+            });
+        } else {
+            // ========== SERVICE WORKER REGISTRATION ==========
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    const swCode = `
+                        const CACHE_NAME = 'seven-churches-v1';
+                        const urlsToCache = [
+                            '${location.pathname}',
+                            'https://cdn.tailwindcss.com',
+                            'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap',
+                            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+                        ];
+
+                        self.addEventListener('install', event => {
+                            event.waitUntil(
+                                caches.open(CACHE_NAME)
+                                    .then(cache => cache.addAll(urlsToCache))
+                                    .catch(err => console.log('Cache error:', err))
+                            );
+                            self.skipWaiting();
+                        });
+
+                        self.addEventListener('fetch', event => {
+                            event.respondWith(
+                                fetch(event.request)
+                                    .then(response => {
+                                        const responseClone = response.clone();
+                                        caches.open(CACHE_NAME).then(cache => {
+                                            cache.put(event.request, responseClone);
+                                        });
+                                        return response;
+                                    })
+                                    .catch(() => caches.match(event.request))
+                            );
+                        });
+
+                        self.addEventListener('activate', event => {
+                            event.waitUntil(
+                                caches.keys().then(cacheNames => {
+                                    return Promise.all(
+                                        cacheNames.map(cache => {
+                                            if (cache !== CACHE_NAME) {
+                                                return caches.delete(cache);
+                                            }
+                                        })
+                                    );
+                                })
+                            );
+                            self.clients.claim();
+                        });
+                    `;
+
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+
+                    navigator.serviceWorker.register(swUrl)
+                        .then(reg => {
+                            console.log('✅ Service Worker مسجل بنجاح');
+                            pwaStatus.textContent = '✅ التطبيق جاهز للتنصيب!';
+                            pwaStatus.classList.add('show', 'success');
+                            setTimeout(() => pwaStatus.classList.remove('show'), 3000);
+                        })
+                        .catch(err => {
+                            console.error('❌ فشل تسجيل Service Worker:', err);
+                        });
+                });
             }
-            
-            deferredPrompt = null;
-            installBtn.style.display = 'none';
-        });
 
-        window.addEventListener('appinstalled', () => {
-            console.log('🎉 التطبيق تم تنصيبه بنجاح!');
-            installBtn.style.display = 'none';
-        });
+            // ========== INSTALL BUTTON LOGIC ==========
+            let deferredPrompt;
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                // Button already visible in this version
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) {
+                    alert('التطبيق إما:\n• مُنصّب فعلاً ✅\n• أو المتصفح لا يدعم التنصيب\n\nجرب:\n1. Chrome على Android\n2. Safari على iOS (أضف للشاشة الرئيسية)');
+                    return;
+                }
+                
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    console.log('✅ المستخدم قبل التنصيب');
+                    pwaStatus.textContent = '🎉 جاري التنصيب...';
+                    pwaStatus.classList.add('show', 'success');
+                }
+                
+                deferredPrompt = null;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                console.log('🎉 التطبيق تم تنصيبه بنجاح!');
+                pwaStatus.textContent = '🎉 تم التنصيب بنجاح!';
+                pwaStatus.classList.add('show', 'success');
+                installBtn.style.display = 'none';
+                setTimeout(() => pwaStatus.classList.remove('show'), 5000);
+            });
+        }
 
         // ========== CHECKBOX PERSISTENCE ==========
         document.addEventListener('DOMContentLoaded', () => {
